@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bilibili2</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff5f9;font-family:Arial,sans-serif;color:#333}
+header{background:#ed5b9b;color:white;padding:18px;font-size:27px;font-weight:bold;text-align:center}
+.search{padding:12px}
+.search input{width:100%;padding:13px;border:1px solid #f2a5c4;border-radius:25px;font-size:15px}
+.categories{display:flex;overflow-x:auto;gap:10px;padding:10px}
+.categories button{border:0;background:#ffd6e7;color:#a51d58;padding:11px 17px;border-radius:20px;white-space:nowrap}
+h3{padding:0 15px;color:#c42c70}
+.video{background:white;margin:12px;padding:12px;border-radius:15px;box-shadow:0 2px 9px #f3d2df}
+.thumb{height:160px;background:linear-gradient(135deg,#f5a1c5,#ed5b9b);border-radius:12px;display:flex;align-items:center;justify-content:center;color:white;font-size:24px;font-weight:bold}
+.actions{display:flex;justify-content:space-around;padding-top:12px;color:#c42c70}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #f3c5d9;display:flex;justify-content:space-around;padding:14px 3px}
+nav a{color:#c42c70;text-decoration:none;font-size:12px;text-align:center}
+main{padding-bottom:75px}
+</style>
+</head>
+<body>
+<header>Bilibili2</header>
+<div class="search">
+<input type="search" placeholder="Search videos...">
+</div>
+<div class="categories">
+<button>Drama</button><button>Anime</button><button>Movies</button><button>Music</button><button>Gaming</button><button>Comedy</button><button>Education</button>
+</div>
+<main>
+<h3>Recommended Videos</h3>
+<div class="video">
+<div class="thumb">Bilibili2 Video</div>
+<h3>Welcome to Bilibili2</h3>
+<p>Discover amazing videos and creators.</p>
+<div class="actions"><span>♡ Like</span><span>Comment</span><span>Share</span><span>Follow</span></div>
+</div>
+<div class="video">
+<div class="thumb">Shorts & Reels</div>
+<h3>Explore Shorts</h3>
+<p>Watch short videos and enjoy.</p>
+<div class="actions"><span>♡ Like</span><span>Comment</span><span>Share</span><span>Follow</span></div>
+</div>
+</main>
+<nav>
+<a href="#">⌂<br>Home</a>
+<a href="#">▶<br>Shorts</a>
+<a href="#">＋<br>Upload</a>
+<a href="#">♡<br>Following</a>
+<a href="#">♙<br>Profile</a>
+</nav>
+</body>
+</html>
