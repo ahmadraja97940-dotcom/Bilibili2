@@ -1,53 +1,52 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bilibili2</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#fff7fa;color:#29212a;font-family:Arial,sans-serif}
-header{background:#ed4f96;color:white;padding:17px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
-.logo{font-size:25px;font-weight:bold}
-header span{font-size:13px}
+body{margin:0;background:#fff5f9;color:#302532;font-family:Arial,sans-serif}
+header{background:#e94e96;color:white;padding:17px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+.logo{font-size:26px;font-weight:bold}
+header button{background:white;color:#d52c79;border:0;border-radius:20px;padding:9px}
 .search{padding:12px}
-.search input{width:100%;padding:13px;border:1px solid #f2a5c5;border-radius:25px;font-size:15px;outline:none}
-.categories{display:flex;gap:9px;overflow-x:auto;padding:5px 12px 14px}
-.categories button{border:0;border-radius:20px;background:#ffe0ed;color:#b51c63;padding:10px 17px;white-space:nowrap}
-.categories button:focus{background:#ed4f96;color:white}
-h3{margin:12px;color:#bd286e}
-.section{padding-bottom:85px}
-.video{background:white;margin:12px;padding:11px;border-radius:15px;box-shadow:0 2px 9px #f2d5e1}
-.thumb{height:175px;border-radius:12px;background:linear-gradient(135deg,#ff9ac6,#ed4f96);display:flex;align-items:center;justify-content:center;color:white;font-size:25px;font-weight:bold;overflow:hidden}
-.thumb img,.thumb video{width:100%;height:100%;object-fit:cover}
-.video h3{margin:12px 0 6px}
-.video p{font-size:14px;color:#777}
-.actions{display:flex;justify-content:space-around;border-top:1px solid #ffe5ef;padding-top:12px;color:#c42b72;font-size:13px}
-.actions button{border:0;background:white;color:#c42b72;font-size:13px}
-nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #f3c5d9;display:flex;justify-content:space-around;padding:11px 2px;z-index:10}
-nav button{border:0;background:white;color:#b82b6d;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:4px}
-nav strong{font-size:20px}
-.uploadbox{background:#ffe0ed;padding:18px;margin:12px;border-radius:15px}
-.uploadbox input{width:100%;margin:12px 0}
-.pinkbtn{background:#ed4f96;color:white;border:0;padding:12px 20px;border-radius:22px}
-#profile{display:none;padding:20px;text-align:center}
-.avatar{background:#ed4f96;color:white;border-radius:50%;width:75px;height:75px;margin:auto;display:grid;place-items:center;font-size:30px}
+.search input,.field{width:100%;padding:13px;border:1px solid #f0b4ce;border-radius:22px;font-size:15px;background:white}
+.categories{display:flex;gap:8px;overflow-x:auto;padding:5px 12px 14px}
+.categories button{border:0;border-radius:20px;background:#ffdfed;color:#a92261;padding:11px 16px;white-space:nowrap}
+h3{color:#b72d70}
+.page{display:none;padding:12px 12px 90px}
+#home{display:block}
+.card{background:white;margin:12px 0;padding:12px;border-radius:16px;box-shadow:0 2px 9px #efd5e0}
+.thumb{height:175px;border-radius:12px;background:linear-gradient(135deg,#ff9bc7,#df3985);display:flex;align-items:center;justify-content:center;color:white;font-size:24px;font-weight:bold}
+.actions{display:flex;justify-content:space-around;gap:5px;padding-top:12px}
+.actions button{border:0;background:white;color:#c12c72;padding:7px;font-size:13px}
+.btn{background:#e94e96;color:white;border:0;padding:12px 18px;border-radius:22px;font-weight:bold}
+.soft{background:#ffe1ee;color:#a92362;border:0;padding:10px 15px;border-radius:18px}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #f1c7d9;display:flex;justify-content:space-around;padding:10px 1px;z-index:10}
+nav button{border:0;background:white;color:#b52b6c;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px}
+nav strong{font-size:21px}
+.field{margin:7px 0;border-radius:10px}
+.panel{background:white;padding:15px;margin:10px 0;border-radius:14px}
+.stat{background:#ffe1ee;padding:15px;border-radius:12px;text-align:center}
+.stat b{display:block;font-size:23px;color:#c12d74}
+.notice{background:#fff0d9;padding:12px;border-radius:10px;font-size:13px}
+footer{text-align:center;color:#888;font-size:12px;padding:20px}
 </style>
 </head>
 <body>
 
 <header>
 <div class="logo">Bilibili2</div>
-<span>Watch • Create • Share</span>
+<button onclick="openPage('notifications')">♧ Notifications</button>
 </header>
 
+<div id="home" class="page">
 <div class="search">
-<input id="search" type="search" placeholder="Search videos and creators..." oninput="searchVideos()">
+<input id="search" placeholder="Search videos and creators..." oninput="searchVideos()">
 </div>
-
 <div class="categories">
-<button onclick="showHome()">For You</button>
+<button onclick="filterVideos('All')">For You</button>
 <button onclick="filterVideos('Trending')">Trending</button>
 <button onclick="filterVideos('Drama')">Drama</button>
 <button onclick="filterVideos('Movies')">Movies</button>
@@ -56,159 +55,246 @@ nav strong{font-size:20px}
 <button onclick="filterVideos('Gaming')">Gaming</button>
 <button onclick="filterVideos('Comedy')">Comedy</button>
 </div>
-
-<main class="section" id="home">
-<h3 id="heading">Recommended Videos</h3>
-
+<h3 id="feedTitle">Recommended Videos</h3>
 <div id="videos">
-<div class="video" data-category="Drama">
+<div class="card video" data-category="Drama">
 <div class="thumb">Bilibili2 Drama</div>
 <h3>Welcome to Bilibili2</h3>
-<p>Discover amazing stories and creators.</p>
+<p>Discover original stories and creators.</p>
 <div class="actions">
 <button onclick="like(this)">♡ Like 0</button>
 <button onclick="comment()">Comment</button>
-<button onclick="share()">Share</button>
+<button onclick="shareVideo()">Share</button>
 <button onclick="follow(this)">Follow</button>
 </div>
 </div>
-
-<div class="video" data-category="Movies">
+<div class="card video" data-category="Movies">
 <div class="thumb">Movies & Entertainment</div>
 <h3>Movies Collection</h3>
-<p>Enjoy entertainment on Bilibili2.</p>
+<p>Explore entertainment videos.</p>
 <div class="actions">
 <button onclick="like(this)">♡ Like 0</button>
 <button onclick="comment()">Comment</button>
-<button onclick="share()">Share</button>
+<button onclick="shareVideo()">Share</button>
 <button onclick="follow(this)">Follow</button>
 </div>
 </div>
-
-<div class="video" data-category="Anime">
+<div class="card video" data-category="Anime">
 <div class="thumb">Anime World</div>
 <h3>Explore Anime</h3>
-<p>Discover your favourite anime videos.</p>
+<p>Discover anime creators.</p>
 <div class="actions">
 <button onclick="like(this)">♡ Like 0</button>
 <button onclick="comment()">Comment</button>
-<button onclick="share()">Share</button>
-<button onclick="follow(this)">Follow</button>
-</div>
-</div>
-
-<div class="video" data-category="Music">
-<div class="thumb">Music Zone</div>
-<h3>Music and Songs</h3>
-<p>Discover music and new creators.</p>
-<div class="actions">
-<button onclick="like(this)">♡ Like 0</button>
-<button onclick="comment()">Comment</button>
-<button onclick="share()">Share</button>
+<button onclick="shareVideo()">Share</button>
 <button onclick="follow(this)">Follow</button>
 </div>
 </div>
 </div>
-</main>
-
-<section id="shorts" style="display:none">
-<h3>Shorts & Reels</h3>
-<div class="video">
-<div class="thumb">Short Videos</div>
-<p>Welcome to Bilibili2 Shorts.</p>
 </div>
-</section>
 
-<section id="upload" style="display:none">
-<h3>Upload Your Video</h3>
-<div class="uploadbox">
-<h3>Create a Post</h3>
-<input id="videoTitle" placeholder="Enter video title">
+<div id="shorts" class="page">
+<h2>Shorts & Reels</h2>
+<div class="card">
+<div class="thumb">Bilibili2 Shorts</div>
+<p>Short video feed coming soon.</p>
+</div>
+</div>
+
+<div id="upload" class="page">
+<h2>Upload Your Video</h2>
+<div class="panel">
+<p>Video title</p>
+<input class="field" id="videoTitle" placeholder="Enter video title">
+<p>Select video</p>
 <input id="videoFile" type="file" accept="video/*">
-<button class="pinkbtn" onclick="uploadVideo()">Preview Video</button>
-<p id="uploadMessage">Select a video from your phone.</p>
+<p>Category</p>
+<select class="field" id="videoCategory">
+<option>Drama</option><option>Movies</option><option>Anime</option>
+<option>Music</option><option>Gaming</option><option>Comedy</option>
+</select>
+<p><b>Original Content Declaration</b></p>
+<label><input type="checkbox" id="rights"> I created this video or have permission to use all its content, music and visuals.</label>
+<p><label><input type="checkbox" id="aiMade"> This video contains AI-generated content.</label></p>
+<button class="btn" onclick="uploadVideo()">Preview My Video</button>
+<p id="uploadMessage">Select a video to preview it on this device.</p>
 </div>
-</section>
+<div class="notice">Preview only: publishing videos for everyone requires secure video storage and a backend service.</div>
+</div>
 
-<section id="following" style="display:none">
-<h3>Following</h3>
-<div class="video">Your followed creators will appear here.</div>
-</section>
+<div id="following" class="page">
+<h2>Following</h2>
+<div class="panel">Creators you follow will appear here when accounts are connected.</div>
+</div>
 
-<section id="profile" style="display:none">
-<div class="avatar">B2</div>
+<div id="profile" class="page">
+<h2>My Profile</h2>
+<div class="panel">
 <h2>Bilibili2 Creator</h2>
-<p>Welcome to your profile</p>
-<p>Videos: 0 | Followers: 0</p>
-<button class="pinkbtn" onclick="showPage('upload')">Upload Video</button>
-</section>
+<p>My videos: <b id="myVideos">0</b></p>
+<p>Subscribers: <b>0</b></p>
+<button class="btn" onclick="openPage('creator')">Creator Dashboard</button>
+</div>
+</div>
+
+<div id="creator" class="page">
+<h2>Creator Dashboard</h2>
+<div class="stat"><b>0</b> Subscribers</div>
+<div class="stat"><b>0 hours</b> Eligible Watch Time</div>
+<div class="panel">
+<h3>Monetization Eligibility</h3>
+<p>Required subscribers: 1,000</p>
+<p>Required public long-video watch time: 2,000 hours</p>
+<p>Current status: Not eligible yet</p>
+<div class="notice">These are proposed Bilibili2 rules. Real eligibility must be checked by the platform.</div>
+</div>
+<div class="panel">
+<h3>Proposed Revenue Share</h3>
+<p>Creator: 50%</p>
+<p>Bilibili2: 50%</p>
+<p>Share applies to eligible net advertising revenue only.</p>
+</div>
+</div>
+
+<div id="ai" class="page">
+<h2>Bilibili2 AI Assistant</h2>
+<div class="panel">
+<p>Ask questions, get story ideas, titles, scripts and creator help.</p>
+<div id="chatMessages"></div>
+<input class="field" id="aiQuestion" placeholder="Ask your question...">
+<button class="btn" onclick="askAI()">Send Message</button>
+<p class="notice">AI connection is not active yet. A secure AI service connection is required before real answers can be generated.</p>
+</div>
+</div>
+
+<div id="copyright" class="page">
+<h2>Copyright & Original Content Rules</h2>
+<div class="panel">
+<h3>1. Original Videos</h3>
+<p>Self-created videos and properly licensed AI-generated videos are welcome.</p>
+<h3>2. Copyright Protection</h3>
+<p>Do not upload another person's video, music, images or film without permission or a valid legal right.</p>
+<h3>3. Editing</h3>
+<p>Simply editing or cropping someone else's video does not make it original.</p>
+<h3>4. Three-Strike Policy</h3>
+<p>First confirmed violation: Warning.</p>
+<p>Second confirmed violation: Strike and possible monetization suspension.</p>
+<p>Third confirmed violation: Account suspension or termination after review.</p>
+<h3>5. Copyright Report</h3>
+<p>Copyright owners can submit a report for Admin review.</p>
+<button class="soft" onclick="openPage('report')">Report Copyright Issue</button>
+</div>
+</div>
+
+<div id="report" class="page">
+<h2>Copyright Report</h2>
+<div class="panel">
+<input class="field" placeholder="Your name">
+<input class="field" placeholder="Video link">
+<textarea class="field" placeholder="Explain the copyright issue"></textarea>
+<button class="btn" onclick="alert('Demo only. Reporting system needs a secure backend.')">Submit Report</button>
+</div>
+</div>
+
+<div id="admin" class="page">
+<h2>Admin Dashboard</h2>
+<div class="panel">
+<h3>Platform Management</h3>
+<p>Review copyright reports, creator eligibility, strikes and uploaded videos.</p>
+<p>Admin verification and secure user accounts must be built in the backend.</p>
+</div>
+</div>
+
+<div id="notifications" class="page">
+<h2>Notifications</h2>
+<div class="panel">Your notifications will appear here.</div>
+</div>
 
 <nav>
-<button onclick="showPage('home')"><strong>⌂</strong>Home</button>
-<button onclick="showPage('shorts')"><strong>▶</strong>Shorts</button>
-<button onclick="showPage('upload')"><strong>＋</strong>Upload</button>
-<button onclick="showPage('following')"><strong>♡</strong>Following</button>
-<button onclick="showPage('profile')"><strong>♙</strong>Profile</button>
+<button onclick="openPage('home')"><strong>⌂</strong>Home</button>
+<button onclick="openPage('shorts')"><strong>▶</strong>Shorts</button>
+<button onclick="openPage('upload')"><strong>＋</strong>Upload</button>
+<button onclick="openPage('following')"><strong>♡</strong>Following</button>
+<button onclick="openPage('profile')"><strong>♙</strong>Profile</button>
+<button onclick="openPage('ai')"><strong>✦</strong>AI</button>
 </nav>
 
+<footer>Bilibili2 • Watch • Create • Share</footer>
+
 <script>
-function showPage(page){
-['home','shorts','upload','following','profile'].forEach(id=>{
-document.getElementById(id).style.display=id===page?(id==='home'?'block':'block'):'none';
-});
-}
-function showHome(){
-showPage('home');
-document.getElementById('heading').innerText='Recommended Videos';
-document.querySelectorAll('.video[data-category]').forEach(v=>v.style.display='block');
-}
-function filterVideos(category){
-showPage('home');
-document.getElementById('heading').innerText=category+' Videos';
-document.querySelectorAll('.video[data-category]').forEach(v=>{
-v.style.display=v.dataset.category===category?'block':'none';
-});
-}
-function searchVideos(){
-showPage('home');
-let q=document.getElementById('search').value.toLowerCase();
-document.querySelectorAll('.video[data-category]').forEach(v=>{
-v.style.display=v.innerText.toLowerCase().includes(q)?'block':'none';
-});
+function openPage(id){
+document.querySelectorAll('.page').forEach(p=>p.style.display='none');
+document.getElementById(id).style.display='block';
+window.scrollTo(0,0);
 }
 function like(btn){
-let n=Number(btn.dataset.likes||0);
-n++;
+let n=Number(btn.dataset.likes||0)+1;
 btn.dataset.likes=n;
 btn.innerText='♥ Like '+n;
-}
-function comment(){
-let c=prompt('Write your comment');
-if(c)alert('Comment preview: '+c);
-}
-function share(){
-if(navigator.share){
-navigator.share({title:'Bilibili2',url:location.href});
-}else{
-alert('Copy this website link to share: '+location.href);
-}
 }
 function follow(btn){
 btn.innerText=btn.innerText==='Following'?'Follow':'Following';
 }
+function comment(){
+let c=prompt('Write your comment');
+if(c)alert('Demo comment: '+c);
+}
+function shareVideo(){
+if(navigator.share){
+navigator.share({title:'Bilibili2',url:location.href});
+}else{
+prompt('Copy website link',location.href);
+}
+}
+function filterVideos(category){
+openPage('home');
+document.getElementById('feedTitle').innerText=category==='All'?'Recommended Videos':category+' Videos';
+document.querySelectorAll('.video').forEach(v=>{
+v.style.display=category==='All'||v.dataset.category===category?'block':'none';
+});
+}
+function searchVideos(){
+let q=document.getElementById('search').value.toLowerCase();
+document.querySelectorAll('.video').forEach(v=>{
+v.style.display=v.innerText.toLowerCase().includes(q)?'block':'none';
+});
+}
 function uploadVideo(){
 let file=document.getElementById('videoFile').files[0];
 let title=document.getElementById('videoTitle').value||'My Video';
-if(!file){alert('Please select a video first');return;}
+if(!file){alert('Please select a video');return;}
+if(!document.getElementById('rights').checked){
+alert('Please confirm that you own or have permission to use this content.');
+return;
+}
 let url=URL.createObjectURL(file);
 let card=document.createElement('div');
-card.className='video';
-card.innerHTML='<div class="thumb"><video controls playsinline></video></div><h3></h3><p>Local video preview</p>';
-card.querySelector('video').src=url;
-card.querySelector('h3').textContent=title;
+card.className='card video';
+let video=document.createElement('video');
+video.src=url;
+video.controls=true;
+video.style.width='100%';
+video.style.borderRadius='12px';
+let heading=document.createElement('h3');
+heading.textContent=title;
+card.appendChild(video);
+card.appendChild(heading);
 document.getElementById('videos').prepend(card);
-document.getElementById('uploadMessage').innerText='Video preview added to this page.';
-showPage('home');
+document.getElementById('myVideos').innerText='1';
+document.getElementById('uploadMessage').innerText='Local preview created. It is not published online.';
+openPage('home');
+}
+function askAI(){
+let q=document.getElementById('aiQuestion').value.trim();
+if(!q)return;
+let box=document.getElementById('chatMessages');
+let p=document.createElement('p');
+p.textContent='You: '+q;
+box.appendChild(p);
+let answer=document.createElement('p');
+answer.textContent='Bilibili2 AI: AI service is not connected yet. Please connect a secure AI backend to receive real answers.';
+box.appendChild(answer);
+document.getElementById('aiQuestion').value='';
 }
 </script>
 </body>
