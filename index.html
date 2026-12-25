@@ -1,348 +1,397 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ec4899">
 <title>Bilibili2</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+:root{--pink:#ec4899;--dark:#29212a;--light:#fff4fa;--muted:#777;--border:#f3dce8}
 *{box-sizing:border-box}
-body{margin:0;background:#fff5fa;color:#29202a;font-family:Arial,sans-serif}
-header{background:#ed3b91;color:white;padding:17px;font-size:25px;font-weight:bold}
-nav{display:flex;justify-content:space-around;background:white;padding:12px 2px;position:sticky;top:0;z-index:2;box-shadow:0 2px 8px #ddd}
-button{background:#ed3b91;color:white;border:0;border-radius:10px;padding:12px;font-weight:bold;cursor:pointer}
-nav button{background:white;color:#d52b7d;padding:8px 5px}
-main{padding:14px;max-width:750px;margin:auto}
-.card{background:white;border-radius:15px;padding:16px;margin:13px 0;box-shadow:0 2px 12px #ead9e2}
-input,textarea,select{width:100%;padding:13px;margin:7px 0 14px;border:1px solid #e8c8d9;border-radius:9px;font-size:15px}
-textarea{min-height:90px}
-h2{color:#d52b7d}
-.preview{width:100%;max-height:300px;object-fit:contain;background:#f5e9ef;border-radius:12px}
-.progress{height:15px;background:#f4dce9;border-radius:20px;overflow:hidden;margin:12px 0}
-.bar{height:100%;width:0;background:#ed3b91;transition:width .2s}
-.small{color:#777;font-size:13px}
-.hidden{display:none}
-video{width:100%;max-height:300px;background:#111;border-radius:10px}
+body{margin:0;background:#fff;color:var(--dark);font-family:Arial,sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+header{height:60px;background:var(--pink);color:white;display:flex;align-items:center;justify-content:space-between;padding:0 17px;position:sticky;top:0;z-index:10}
+.logo{font-size:24px;font-weight:900;letter-spacing:.3px}
+#app{display:none;padding-bottom:85px}
+#authScreen{min-height:100vh;background:linear-gradient(145deg,#fff,#ffe5f2);display:flex;align-items:center;justify-content:center;padding:20px}
+.auth-card{width:100%;max-width:390px;background:white;border-radius:22px;padding:25px;box-shadow:0 8px 35px #e8a9c755}
+.auth-logo{text-align:center;color:var(--pink);font-size:32px;font-weight:900;margin-bottom:8px}
+.sub{text-align:center;color:var(--muted);font-size:14px;margin-bottom:22px}
+input,textarea,select{width:100%;padding:13px;border:1px solid var(--border);border-radius:11px;margin:7px 0;background:white;color:var(--dark)}
+textarea{min-height:85px;resize:vertical}
+.btn{border:0;border-radius:12px;background:var(--pink);color:white;padding:13px 17px;font-weight:bold}
+.btn:disabled{opacity:.5}
+.btn-outline{background:white;color:var(--pink);border:1px solid var(--pink)}
+.full{width:100%;margin-top:10px}
+.muted{color:var(--muted);font-size:13px}
+.error{color:#c62828;font-size:13px;margin-top:8px}
+.success{color:#16834a;font-size:13px;margin-top:8px}
+main{max-width:900px;margin:auto;padding:15px}
+.section{display:none}
+.section.active{display:block}
+h2{font-size:21px;margin:8px 0 15px}
+h3{font-size:16px}
+.card{background:white;border:1px solid var(--border);border-radius:17px;padding:15px;margin:12px 0;box-shadow:0 3px 12px #e8a9c71a}
+.welcome{background:var(--light);padding:18px;border-radius:17px;margin:14px 0}
+.video-card{border:1px solid var(--border);border-radius:16px;overflow:hidden;margin:15px 0;background:white}
+.video-card video{width:100%;max-height:480px;background:#171717;display:block}
+.video-card img{width:100%;max-height:300px;object-fit:cover;display:block}
+.video-info{padding:13px}
+.video-title{font-weight:bold;font-size:17px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.action{border:1px solid var(--border);background:white;border-radius:20px;padding:8px 13px;color:#444}
+.action:active{background:var(--light)}
+.pill{display:inline-block;background:var(--light);color:#bd2777;padding:6px 10px;border-radius:20px;font-size:12px;margin:3px}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:72px;background:#fff;border-top:1px solid var(--border);display:none;align-items:center;justify-content:space-around;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+.nav-btn{border:0;background:white;color:#5b4652;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;flex:1;height:100%;font-size:11px;font-weight:bold}
+.nav-btn .ico{font-size:23px;color:var(--pink)}
+.nav-btn.active{color:var(--pink)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--light);padding:14px;border-radius:13px}
+.stat strong{display:block;font-size:21px;color:var(--pink);margin-top:5px}
+hr{border:0;border-top:1px solid var(--border);margin:16px 0}
+.hidden{display:none!important}
+#message{font-size:13px;margin:10px 0;white-space:pre-wrap}
+@media(min-width:650px){main{padding:22px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
 <body>
-<header> Bilibili2 </header>
-<nav>
-<button onclick="showPage('home')">Home</button>
-<button onclick="showPage('upload')">Upload +</button>
-<button onclick="showPage('profile')">Profile</button>
-<button onclick="showPage('dashboard')">Creator</button>
-<button onclick="showPage('ai')">AI Studio</button>
+
+<header id="topHeader" class="hidden">
+  <div class="logo">Bilibili2</div>
+  <button class="btn btn-outline" style="padding:8px 12px" onclick="logout()">Logout</button>
+</header>
+
+<section id="authScreen">
+  <div class="auth-card">
+    <div class="auth-logo">Bilibili2</div>
+    <div class="sub">Watch • Create • Share</div>
+    <h3 id="authTitle">Login to your account</h3>
+    <input id="authEmail" type="email" placeholder="Email address" autocomplete="email">
+    <input id="authPassword" type="password" placeholder="Password" autocomplete="current-password">
+    <button class="btn full" id="loginBtn" onclick="login()">Login</button>
+    <button class="btn btn-outline full" id="signupBtn" onclick="signup()">Create Account</button>
+    <p class="muted" style="text-align:center">By creating an account, you agree to follow Bilibili2 community and copyright rules.</p>
+    <div id="authMessage"></div>
+  </div>
+</section>
+
+<div id="app">
+<main>
+
+<section id="home" class="section active">
+  <div class="welcome">
+    <h2>Welcome to Bilibili2 🩷</h2>
+    <p class="muted">Discover videos, support creators and share your creativity.</p>
+  </div>
+  <h2>Explore</h2>
+  <select id="categoryFilter" onchange="loadVideos()">
+    <option value="">All Categories</option>
+    <option>Drama</option><option>Anime</option><option>Movies</option>
+    <option>Music</option><option>Gaming</option><option>Comedy</option>
+    <option>Education</option><option>Trending</option>
+  </select>
+  <div id="feed"><p class="muted">Loading videos...</p></div>
+</section>
+
+<section id="upload" class="section">
+  <h2>Upload Video</h2>
+  <div class="card">
+    <label>Video Title</label>
+    <input id="videoTitle" maxlength="150" placeholder="Enter video title">
+    <label>Description</label>
+    <textarea id="videoDescription" maxlength="5000" placeholder="Describe your video"></textarea>
+    <label>Category</label>
+    <select id="videoCategory">
+      <option>Drama</option><option>Anime</option><option>Movies</option>
+      <option>Music</option><option>Gaming</option><option>Comedy</option>
+      <option>Education</option>
+    </select>
+    <label>Video Type</label>
+    <select id="videoType"><option value="long">Long Video</option><option value="short">Shorts</option></select>
+    <label>Tags</label>
+    <input id="videoTags" placeholder="drama, entertainment, story">
+    <label>Hashtags</label>
+    <input id="videoHashtags" placeholder="#Bilibili2 #Drama">
+    <label>Video File</label>
+    <input id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime">
+    <label>Thumbnail Image</label>
+    <input id="thumbnailFile" type="file" accept="image/jpeg,image/png,image/webp" onchange="previewThumbnail()">
+    <img id="thumbnailPreview" class="hidden" style="width:100%;max-height:200px;object-fit:contain;border-radius:12px">
+    <hr>
+    <label><input id="rightsCheck" type="checkbox" style="width:auto"> I own or have permission to use all video, music, images and other content in this upload.</label>
+    <label><input id="aiCheck" type="checkbox" style="width:auto"> This video contains AI-generated or synthetic content.</label>
+    <button class="btn full" id="uploadBtn" onclick="uploadVideo()">Upload Video</button>
+    <div id="uploadMessage"></div>
+    <p class="muted">Uploads are submitted for review. Only approved and published videos should appear publicly. Maximum file size in this starter version: 100 MB.</p>
+  </div>
+</section>
+
+<section id="profile" class="section">
+  <h2>My Profile</h2>
+  <div class="card">
+    <h3 id="profileEmail">Account</h3>
+    <p class="muted">Your Bilibili2 account</p>
+    <label>Display Name</label>
+    <input id="displayName" placeholder="Your creator name">
+    <button class="btn full" onclick="saveProfile()">Save Profile</button>
+    <div id="profileMessage"></div>
+  </div>
+  <div class="card">
+    <h3>Language</h3>
+    <select id="languageSelect" onchange="saveLanguage()">
+      <option value="en">English</option>
+      <option value="hi">हिन्दी</option>
+      <option value="ur">اردو</option>
+      <option value="ne">नेपाली</option>
+      <option value="bn">বাংলা</option>
+    </select>
+    <p class="muted">Language options are provided as a starting point. Full translation of every screen will be added in a later localization update.</p>
+  </div>
+</section>
+
+<section id="creator" class="section">
+  <h2>Creator Dashboard</h2>
+  <div class="grid">
+    <div class="stat">Subscribers<strong>—</strong></div>
+    <div class="stat">Long Video Earnings<strong>₹0</strong></div>
+    <div class="stat">Shorts Earnings<strong>₹0</strong></div>
+    <div class="stat">Available Balance<strong>₹0</strong></div>
+  </div>
+  <div class="card">
+    <h3>Monetization Eligibility</h3>
+    <p>1,000 subscribers and either:</p>
+    <ul>
+      <li>50 lakh eligible public Shorts views in the previous 90 days, or</li>
+      <li>3,000 eligible public long-video watch hours in the previous 12 months.</li>
+    </ul>
+    <p class="muted">This is the planned Bilibili2 eligibility policy. Actual eligibility checks and payouts are not active yet.</p>
+  </div>
+  <div class="card">
+    <h3>Advertising Revenue Policy</h3>
+    <p>Eligible monetized creators: 45% Creator / 55% Bilibili2.</p>
+    <p>Before creator monetization eligibility, eligible ad revenue is allocated to Bilibili2 under the planned policy.</p>
+    <p class="muted">Ads, earnings tracking and withdrawals are not active. Displayed earnings remain ₹0 until verified revenue systems are implemented.</p>
+  </div>
+  <div class="card">
+    <h3>Creator Tools</h3>
+    <p class="muted">Video analytics, gifts, live streaming, premium membership and payout tools are planned. They will be activated only after secure backend integration.</p>
+  </div>
+</section>
+
+<section id="aiStudio" class="section">
+  <h2>AI Studio</h2>
+  <div class="card">
+    <h3>Create with AI</h3>
+    <p>Plan your story, scripts and video ideas.</p>
+    <textarea id="aiIdea" placeholder="Write your video idea here..."></textarea>
+    <button class="btn full" onclick="saveIdea()">Save My Idea</button>
+    <div id="ideaMessage"></div>
+    <p class="muted">AI video generation and AI voice services are not connected yet. No paid AI service will be activated without your approval.</p>
+  </div>
+</section>
+
+</main>
+</div>
+
+<nav class="bottom-nav" id="bottomNav">
+  <button class="nav-btn active" onclick="showSection('home',this)"><span class="ico">⌂</span>Home</button>
+  <button class="nav-btn" onclick="showSection('upload',this)"><span class="ico">＋</span>Upload</button>
+  <button class="nav-btn" onclick="showSection('profile',this)"><span class="ico">♙</span>Profile</button>
+  <button class="nav-btn" onclick="showSection('creator',this)"><span class="ico">▤</span>Creator</button>
+  <button class="nav-btn" onclick="showSection('aiStudio',this)"><span class="ico">✧</span>AI Studio</button>
 </nav>
 
-<main>
-<section id="home">
-<div class="card">
-<h2>Welcome to Bilibili2</h2>
-<p>Watch, create and share videos.</p>
-<p class="small">India • Pakistan • Nepal • Bangladesh</p>
-</div>
-<div class="card">
-<h2>Latest Videos</h2>
-<div id="videoList">Login करके published videos देखें।</div>
-</div>
-</section>
-
-<section id="upload" class="hidden">
-<div class="card">
-<h2>Upload Your Video</h2>
-<label>Select Video</label>
-<input type="file" id="videoFile" accept="video/*">
-<video id="videoPreview" class="hidden" controls></video>
-<p id="fileInfo" class="small"></p>
-
-<label>Video Type</label>
-<select id="videoType">
-<option value="long">Long Video</option>
-<option value="short">Shorts</option>
-</select>
-
-<label>Video Title</label>
-<input id="title" maxlength="150" placeholder="Enter video title">
-
-<label>Description</label>
-<textarea id="description" placeholder="Write video description"></textarea>
-
-<label>Tags (comma separated)</label>
-<input id="tags" placeholder="drama, comedy, entertainment">
-
-<label>SEO Keywords</label>
-<input id="seo" placeholder="video search keywords">
-
-<label>Hashtags</label>
-<input id="hashtags" placeholder="#Bilibili2 #Drama">
-
-<label>Custom Thumbnail</label>
-<input id="thumbnail" type="file" accept="image/*">
-<img id="thumbnailPreview" class="preview hidden">
-
-<label><input type="checkbox" id="rights" style="width:auto"> I own this video or have permission for all its content.</label>
-<br>
-<label><input type="checkbox" id="aiGenerated" style="width:auto"> This video contains AI-generated content.</label>
-<br><br>
-<button id="uploadBtn" onclick="uploadVideo()">Upload Video</button>
-
-<div id="uploadStatus" class="card hidden">
-<h3 id="statusText">Preparing upload...</h3>
-<h2 id="percent">0%</h2>
-<div class="progress"><div id="progressBar" class="bar"></div></div>
-<p id="uploadMessage" class="small">Please wait. Do not close this page.</p>
-</div>
-</div>
-</section>
-
-<section id="profile" class="hidden">
-<div class="card">
-<h2>My Creator Profile</h2>
-<div id="accountInfo">Login to see your profile.</div>
-<p>Creator profile customization, avatar, banner and channel sections will be added in the next phase.</p>
-</div>
-</section>
-
-<section id="dashboard" class="hidden">
-<div class="card">
-<h2>Creator Dashboard</h2>
-<p>Long Video Earnings: ₹0.00</p>
-<p>Shorts Earnings: ₹0.00</p>
-<p>Total Balance: ₹0.00</p>
-<p class="small">Monetization and real earnings are not active yet. No earnings are guaranteed.</p>
-</div>
-</section>
-
-<section id="ai" class="hidden">
-<div class="card">
-<h2>Bilibili2 AI Studio</h2>
-<button onclick="alert('AI Video Generator will be connected in a future update.')">AI Video Generator</button>
-<button onclick="alert('AI Image Generator will be connected in a future update.')">AI Image Generator</button>
-<button onclick="alert('Story Generator will be connected in a future update.')">Hindi Story Generator</button>
-<button onclick="alert('Thumbnail Maker will be connected in a future update.')">AI Thumbnail Maker</button>
-<p class="small">AI generation needs a connected AI service. These options are currently previews.</p>
-</div>
-</section>
-
-<section class="card">
-<h2>Account</h2>
-<input id="email" type="email" placeholder="Email address">
-<input id="password" type="password" placeholder="Bilibili2 password">
-<button onclick="signup()">Create Account</button>
-<button onclick="login()">Login</button>
-<button onclick="logout()">Logout</button>
-<p id="authMessage" class="small"></p>
-</section>
-</main>
-
 <script>
-const SUPABASE_URL="https://rosipsmueywcfqsmzrzs.supabase.co";
-const SUPABASE_KEY="const SUPABASE_KEY = "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE";";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let currentUser=null;
-let selectedVideo=null;
+const SUPABASE_URL = "https://rosipsmueywcfqsmzrzs.supabase.co";
+const SUPABASE_KEY = "https://github.com/ahmadraja97940-dotcom/Bilibili2/edit/main/index.html";
 
-function showPage(id){
-["home","upload","profile","dashboard","ai"].forEach(x=>{
-document.getElementById(x).classList.toggle("hidden",x!==id);
-});
-if(id==="home") loadVideos();
-if(id==="profile") showProfile();
+let db = null;
+let currentUser = null;
+let thumbnailUrl = null;
+
+function message(id,text,type="error"){
+  const el=document.getElementById(id);
+  if(!el)return;
+  el.className=type;
+  el.textContent=text;
 }
-
-async function signup(){
-const email=document.getElementById("email").value.trim();
-const password=document.getElementById("password").value;
-if(!email||password.length<6){authMsg("Enter email and password (at least 6 characters).");return}
-const {error}=await db.auth.signUp({email,password});
-authMsg(error?error.message:"Account created. Check your email for confirmation.");
+function initClient(){
+  if(!window.supabase){message("authMessage","Connection library did not load. Check your internet.");return false;}
+  if(!SUPABASE_KEY || SUPABASE_KEY.includes("PASTE_YOUR")){
+    message("authMessage","Please add your Supabase Publishable Key in the code first.");
+    return false;
+  }
+  try{
+    db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+    return true;
+  }catch(e){
+    message("authMessage","Supabase setup error: "+e.message);
+    return false;
+  }
 }
-
+function showLoggedIn(){
+  document.getElementById("authScreen").style.display="none";
+  document.getElementById("app").style.display="block";
+  document.getElementById("topHeader").classList.remove("hidden");
+  document.getElementById("bottomNav").style.display="flex";
+  document.getElementById("profileEmail").textContent=currentUser.email||"My Account";
+  loadVideos();
+  loadProfile();
+}
+function showLoggedOut(){
+  currentUser=null;
+  document.getElementById("authScreen").style.display="flex";
+  document.getElementById("app").style.display="none";
+  document.getElementById("topHeader").classList.add("hidden");
+  document.getElementById("bottomNav").style.display="none";
+}
 async function login(){
-const email=document.getElementById("email").value.trim();
-const password=document.getElementById("password").value;
-const {data,error}=await db.auth.signInWithPassword({email,password});
-if(error){authMsg(error.message);return}
-currentUser=data.user;
-authMsg("Login successful!");
-showProfile();
-loadVideos();
+  if(!db&&!initClient())return;
+  const email=document.getElementById("authEmail").value.trim();
+  const password=document.getElementById("authPassword").value;
+  if(!email||!password){message("authMessage","Enter your email and password.");return;}
+  const b=document.getElementById("loginBtn");b.disabled=true;b.textContent="Please wait...";
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  b.disabled=false;b.textContent="Login";
+  if(error){message("authMessage",error.message);return;}
+  currentUser=data.user;showLoggedIn();
 }
-
+async function signup(){
+  if(!db&&!initClient())return;
+  const email=document.getElementById("authEmail").value.trim();
+  const password=document.getElementById("authPassword").value;
+  if(!email||!password){message("authMessage","Enter your email and password.");return;}
+  if(password.length<6){message("authMessage","Password must have at least 6 characters.");return;}
+  const b=document.getElementById("signupBtn");b.disabled=true;b.textContent="Creating account...";
+  const {data,error}=await db.auth.signUp({email,password});
+  b.disabled=false;b.textContent="Create Account";
+  if(error){message("authMessage",error.message);return;}
+  if(data.session){
+    currentUser=data.user;showLoggedIn();
+  }else{
+    message("authMessage","Account created. Check your email for the confirmation link.", "success");
+  }
+}
 async function logout(){
-await db.auth.signOut();
-currentUser=null;
-authMsg("Logged out.");
+  if(db)await db.auth.signOut();
+  showLoggedOut();
 }
-
-function authMsg(t){document.getElementById("authMessage").textContent=t}
-
-async function checkUser(){
-const {data}=await db.auth.getUser();
-currentUser=data.user;
-if(currentUser)authMsg("Logged in: "+currentUser.email);
-loadVideos();
+function showSection(id,btn){
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+  if(btn)btn.classList.add("active");
+  window.scrollTo(0,0);
 }
-checkUser();
-
-document.getElementById("videoFile").addEventListener("change",e=>{
-selectedVideo=e.target.files[0];
-const preview=document.getElementById("videoPreview");
-if(!selectedVideo)return;
-preview.src=URL.createObjectURL(selectedVideo);
-preview.classList.remove("hidden");
-document.getElementById("fileInfo").textContent=
-selectedVideo.name+" • "+(selectedVideo.size/1024/1024).toFixed(2)+" MB";
-});
-
-document.getElementById("thumbnail").addEventListener("change",e=>{
-const f=e.target.files[0];
-if(!f)return;
-const img=document.getElementById("thumbnailPreview");
-img.src=URL.createObjectURL(f);
-img.classList.remove("hidden");
-});
-
-async function uploadVideo(){
-if(!currentUser){
-alert("Please login first.");
-return;
-}
-if(!selectedVideo){
-alert("Please select a video.");
-return;
-}
-if(!document.getElementById("rights").checked){
-alert("Please confirm you own or have permission to use this content.");
-return;
-}
-const title=document.getElementById("title").value.trim();
-if(!title){alert("Please enter video title.");return}
-if(selectedVideo.size>100*1024*1024){
-alert("Video size must be under 100 MB.");
-return;
-}
-
-const btn=document.getElementById("uploadBtn");
-const panel=document.getElementById("uploadStatus");
-const bar=document.getElementById("progressBar");
-const percent=document.getElementById("percent");
-const status=document.getElementById("statusText");
-const message=document.getElementById("uploadMessage");
-btn.disabled=true;
-panel.classList.remove("hidden");
-status.textContent="Uploading video...";
-message.textContent="Please wait...";
-bar.style.width="0%";
-percent.textContent="0%";
-
-if("Notification" in window && Notification.permission==="default"){
-try{await Notification.requestPermission()}catch(e){}
-}
-notify("Bilibili2","Your video upload is starting.");
-
-try{
-const safeName=selectedVideo.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-const path=currentUser.id+"/"+crypto.randomUUID()+"_"+safeName;
-const token=(await db.auth.getSession()).data.session.access_token;
-const uploadUrl=SUPABASE_URL+"/storage/v1/object/Video/"+path.split("/").map(encodeURIComponent).join("/");
-
-await new Promise((resolve,reject)=>{
-const xhr=new XMLHttpRequest();
-xhr.open("POST",uploadUrl);
-xhr.setRequestHeader("apikey",SUPABASE_KEY);
-xhr.setRequestHeader("Authorization","Bearer "+token);
-xhr.setRequestHeader("Content-Type",selectedVideo.type||"application/octet-stream");
-xhr.upload.onprogress=e=>{
-if(e.lengthComputable){
-const p=Math.min(99,Math.round(e.loaded/e.total*100));
-bar.style.width=p+"%";
-percent.textContent=p+"%";
-status.textContent="Uploading video...";
-if(p===50)notify("Bilibili2","Your video is 50% uploaded.");
-}
-};
-xhr.onload=()=>xhr.status>=200&&xhr.status<300?resolve():reject(new Error(xhr.responseText||"Storage upload failed"));
-xhr.onerror=()=>reject(new Error("Network error during upload"));
-xhr.send(selectedVideo);
-});
-
-status.textContent="Saving video details...";
-const {error}=await db.from("videos").insert({
-user_id:currentUser.id,
-title:title,
-description:document.getElementById("description").value,
-category:"General",
-video_type:document.getElementById("videoType").value,
-video_url:path,
-status:"pending",
-rights_confirmed:true,
-ai_generated:document.getElementById("aiGenerated").checked
-});
-if(error)throw error;
-
-bar.style.width="100%";
-percent.textContent="100%";
-status.textContent="Bilibili2 Video Successful!";
-message.textContent="Your video has been uploaded and is pending administrator review.";
-notify("Bilibili2","100% uploaded. Your video is pending review.");
-alert("Bilibili2 Video Successful! Your video is pending administrator review.");
-selectedVideo=null;
-document.getElementById("videoFile").value="";
-document.getElementById("videoPreview").classList.add("hidden");
-document.getElementById("fileInfo").textContent="";
-loadVideos();
-}catch(err){
-status.textContent="Upload failed";
-message.textContent=err.message||"Please try again.";
-alert("Upload failed: "+(err.message||"Please try again."));
-}finally{
-btn.disabled=false;
-}
-}
-
-function notify(title,body){
-if("Notification" in window && Notification.permission==="granted"){
-try{new Notification(title,{body})}catch(e){}
-}
-}
-
 async function loadVideos(){
-const list=document.getElementById("videoList");
-if(!list)return;
-const {data,error}=await db.from("videos").select("*").order("created_at",{ascending:false}).limit(30);
-if(error){list.textContent="Videos could not be loaded.";return}
-list.innerHTML="";
-for(const v of (data||[])){
-if(v.status!=="published" && (!currentUser||v.user_id!==currentUser.id))continue;
-const {data:urlData}=await db.storage.from("Video").createSignedUrl(v.video_url,3600);
-if(!urlData)continue;
-const card=document.createElement("div");
-card.className="card";
-const heading=document.createElement("h3");
-heading.textContent=v.title||"Untitled video";
-const vid=document.createElement("video");
-vid.controls=true;
-vid.src=urlData.signedUrl;
-const desc=document.createElement("p");
-desc.textContent=v.description||"";
-const state=document.createElement("p");
-state.className="small";
-state.textContent=v.status==="published"?"Published":"Pending administrator review";
-card.append(heading,vid,desc,state);
-list.appendChild(card);
+  const feed=document.getElementById("feed");
+  if(!db||!currentUser)return;
+  feed.innerHTML='<p class="muted">Loading videos...</p>';
+  try{
+    let q=db.from("videos").select("*").eq("status","published").order("created_at",{ascending:false}).limit(30);
+    const {data,error}=await q;
+    if(error)throw error;
+    const category=document.getElementById("categoryFilter").value;
+    const rows=(data||[]).filter(v=>!category||String(v.category||v.video_type||"").toLowerCase()===category.toLowerCase());
+    if(!rows.length){feed.innerHTML='<div class="card"><h3>No published videos yet</h3><p class="muted">Approved videos will appear here.</p></div>';return;}
+    feed.innerHTML="";
+    for(const v of rows){
+      let url="";
+      const path=v.storage_path||v.file_path||v.video_url||"";
+      if(path.startsWith("http"))url=path;
+      else if(path){
+        const {data:signed}=await db.storage.from("Video").createSignedUrl(path,3600);
+        if(signed)url=signed.signedUrl;
+      }
+      const card=document.createElement("article");card.className="video-card";
+      const title=document.createElement("div");title.className="video-info";
+      const name=document.createElement("div");name.className="video-title";name.textContent=v.title||"Untitled video";
+      const desc=document.createElement("p");desc.className="muted";desc.textContent=v.description||"";
+      title.append(name,desc);
+      if(url){
+        const video=document.createElement("video");video.controls=true;video.preload="metadata";video.src=url;
+        card.appendChild(video);
+      }else{
+        const no=document.createElement("div");no.style.cssText="padding:35px;text-align:center;background:#fff4fa;color:#a34b7b";no.textContent="Video preview unavailable";card.appendChild(no);
+      }
+      card.appendChild(title);feed.appendChild(card);
+    }
+  }catch(e){
+    feed.innerHTML='<div class="card"><b>Videos could not be loaded.</b><p class="muted"></p></div>';
+    feed.querySelector(".muted").textContent=e.message;
+  }
 }
-if(!list.children.length)list.textContent="No published videos yet.";
+function previewThumbnail(){
+  const file=document.getElementById("thumbnailFile").files[0];
+  const img=document.getElementById("thumbnailPreview");
+  if(thumbnailUrl)URL.revokeObjectURL(thumbnailUrl);
+  if(file){thumbnailUrl=URL.createObjectURL(file);img.src=thumbnailUrl;img.classList.remove("hidden");}
+  else img.classList.add("hidden");
 }
-
-async function showProfile(){
-const el=document.getElementById("accountInfo");
-if(!currentUser){el.textContent="Please login first.";return}
-const {count}=await db.from("videos").select("*",{count:"exact",head:true}).eq("user_id",currentUser.id);
-el.textContent="Email: "+currentUser.email+" | Uploaded videos: "+(count||0);
+async function uploadVideo(){
+  if(!currentUser||!db){message("uploadMessage","Please login first.");return;}
+  const title=document.getElementById("videoTitle").value.trim();
+  const description=document.getElementById("videoDescription").value.trim();
+  const file=document.getElementById("videoFile").files[0];
+  const thumb=document.getElementById("thumbnailFile").files[0];
+  if(!title||!file){message("uploadMessage","Enter a title and choose a video.");return;}
+  if(!document.getElementById("rightsCheck").checked){message("uploadMessage","Please confirm that you have rights to all content.");return;}
+  if(file.size>100*1024*1024){message("uploadMessage","Video is larger than 100 MB.");return;}
+  if(!file.type.startsWith("video/")){message("uploadMessage","Please choose a valid video file.");return;}
+  if(thumb&&thumb.size>5*1024*1024){message("uploadMessage","Thumbnail must be smaller than 5 MB.");return;}
+  const btn=document.getElementById("uploadBtn");btn.disabled=true;btn.textContent="Uploading...";
+  try{
+    const folder=currentUser.id;
+    const videoPath=folder+"/"+crypto.randomUUID()+"_"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+    const {error:videoError}=await db.storage.from("Video").upload(videoPath,file,{contentType:file.type,upsert:false});
+    if(videoError)throw videoError;
+    let thumbnailPath=null;
+    if(thumb){
+      thumbnailPath=folder+"/thumb_"+crypto.randomUUID()+"_"+thumb.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+      const {error:thumbError}=await db.storage.from("Video").upload(thumbnailPath,thumb,{contentType:thumb.type,upsert:false});
+      if(thumbError)throw thumbError;
+    }
+    const row={
+      user_id:currentUser.id,
+      title:title,
+      description:description,
+      video_type:document.getElementById("videoType").value,
+      storage_path:videoPath,
+      status:"pending"
+    };
+    const {error:dbError}=await db.from("videos").insert(row);
+    if(dbError)throw dbError;
+    message("uploadMessage","Upload received and submitted for review. It will appear publicly after approval.","success");
+    document.getElementById("videoTitle").value="";
+    document.getElementById("videoDescription").value="";
+    document.getElementById("videoFile").value="";
+    document.getElementById("thumbnailFile").value="";
+    document.getElementById("thumbnailPreview").classList.add("hidden");
+    document.getElementById("rightsCheck").checked=false;
+    document.getElementById("aiCheck").checked=false;
+  }catch(e){
+    message("uploadMessage","Upload failed: "+e.message+" If the file uploaded but database save failed, do not upload it again until we check the storage file.");
+  }finally{
+    btn.disabled=false;btn.textContent="Upload Video";
+  }
 }
-</script>
-</body>
-</html>
+async function loadProfile(){
+  if(!db||!currentUser)return;
+  try{
+    const {data,error}=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
+    if(!error&&data){
+      document.getElementById("displayName").value=data.display_name||data.username||"";
+      if(data.language)document.getElementById("languageSelect").value=data.language;
+    }
+  }catch(e){}
+}
+async function saveProfile(){
+  const name=document.getElementById("displayName").value.trim();
+  if(!name){message("profileMessage","Enter a display name.");return;}
+  message("profileMessage","Your current profiles table may need a matching display_name column. Profile saving will be enabled after schema verification.");
+}
+function saveLanguage(){
+  const language=document.getElementById("langua
