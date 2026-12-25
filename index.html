@@ -799,7 +799,6 @@ function saveIdea(){
 }
 
 /* START APP */
-
 async function start(){
  if(!initClient())return;
 
@@ -820,8 +819,15 @@ async function start(){
     currentUser=session.user;
     showLoggedIn();
    }else if(event==="SIGNED_OUT"){
+    currentUser=null;
     showLoggedOut();
    }
   });
 
- }catc
+ }catch(error){
+  console.error("Start error:",error);
+  showLoggedOut();
+ }
+}
+
+start();
