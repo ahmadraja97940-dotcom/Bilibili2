@@ -801,15 +801,18 @@ function saveIdea(){
 /* START APP */
 async function start(){
  if(!initClient())return;
+
  try{
   const {data,error}=await db.auth.getSession();
   if(error)throw error;
+
   if(data.session){
    currentUser=data.session.user;
    showLoggedIn();
   }else{
    showLoggedOut();
   }
+
   db.auth.onAuthStateChange((event,session)=>{
    if(session&&session.user){
     currentUser=session.user;
@@ -818,11 +821,13 @@ async function start(){
     showLoggedOut();
    }
   });
+
  }catch(error){
   console.error("Start error:",error);
   showLoggedOut();
  }
 }
+
 start();
 </script>
 </body>
