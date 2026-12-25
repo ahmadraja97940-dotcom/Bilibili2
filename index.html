@@ -663,7 +663,41 @@ async function uploadVideo(){
  if(!file.type.startsWith("video/")){
   message("uploadMessage","Choose a valid video file.");
   return;
- }
+ }   const selectedType=document.getElementById("videoType").value;
+
+  let videoDuration;
+  try{
+   videoDuration=await new Promise((resolve,reject)=>{
+    const tempVideo=document.createElement("video");
+    const videoURL=URL.createObjectURL(file);
+
+    tempVideo.preload="metadata";
+    tempVideo.onloadedmetadata=()=>{
+     URL.revokeObjectURL(videoURL);
+     resolve(tempVideo.duration);
+    };
+    tempVideo.onerror=()=>{
+     URL.revokeObjectURL(videoURL);
+     reject(new Error("Video duration could not be checked."));
+    };
+    tempVideo.src=videoURL;
+   });
+  }catch(e){
+   message("uploadMessage",e.message);
+   return;
+  }
+
+  if(selectedType==="short" &&
+     (videoDuration<10 || videoDuration>60)){
+   message("uploadMessage","Shorts must be 10 to 60 seconds.");
+   return;
+  }
+
+  if(selectedType==="long" &&
+     (videoDuration<180 || videoDuration>10800)){
+   message("uploadMessage","Long videos must be 3 minutes to 3 hours.");
+   return;
+  }
 
  if(thumb&&thumb.size>5*1024*1024){
   message("uploadMessage","Thumbnail must be smaller than 5 MB.");
