@@ -655,8 +655,8 @@ async function uploadVideo(){
   return;
  }
 
- if(file.size>100*1024*1024){
-  message("uploadMessage","Video is larger than 100 MB.");
+ if(file.size>2*1024*1024*1024){
+  message("uploadMessage","Video is larger than 2 GB.");
   return;
  }
 
