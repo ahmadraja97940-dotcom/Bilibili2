@@ -203,9 +203,28 @@ h2{font-size:21px}
   <label>Hashtags</label>
   <input id="videoHashtags" placeholder="#Bilibili2 #Drama">
 
-  <label>Video File</label>
-  <input id="videoFile" type="file"
-   accept="video/mp4,video/webm,video/quicktime">
+  <label>Select Video From Gallery</label>
+<input id="videoFile" type="file"
+ accept="video/*"
+ onchange="
+ const f=this.files[0];
+ const p=document.getElementById('videoPreview');
+ if(window.videoPreviewURL){
+ URL.revokeObjectURL(window.videoPreviewURL);
+ }
+ if(f){
+ window.videoPreviewURL=URL.createObjectURL(f);
+ p.src=window.videoPreviewURL;
+ p.classList.remove('hidden');
+ }else{
+ p.classList.add('hidden');
+ }
+ ">
+
+<video id="videoPreview" class="hidden"
+ controls playsinline
+ style="width:100%;max-height:300px;background:#111;border-radius:14px;margin-top:10px">
+</video>
 
   <label>Thumbnail Image</label>
   <input id="thumbnailFile" type="file"
