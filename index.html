@@ -63,7 +63,173 @@ function loadProfile(){if(!currentUser)return;byId("displayName").value=localSto
 function saveProfile(){if(!currentUser){showMessage("profileMessage","पहले Login करें।","error");return}localStorage.setItem("b2_name_"+currentUser.id,byId("displayName").value.trim());localStorage.setItem("b2_language_"+currentUser.id,byId("languageSelect").value);showMessage("profileMessage","Profile इस device पर save हो गई।","success")}
 function saveIdea(){const v=byId("ideaText").value.trim();if(!v){showMessage("ideaMessage","पहले idea लिखें।","error");return}localStorage.setItem("b2_idea_"+(currentUser?currentUser.id:"guest"),v);showMessage("ideaMessage","Idea save हो गया।","success")}
 byId("videoFile").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];selectedVideo=f||null;selectedDuration=0;byId("videoPreview").classList.add("hidden");byId("videoInfo").textContent="";if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;if(!f)return;previewUrl=URL.createObjectURL(f);const v=byId("videoPreview");v.src=previewUrl;v.classList.remove("hidden");v.onloadedmetadata=()=>{selectedDuration=v.duration||0;byId("videoInfo").textContent="Duration: "+Math.floor(selectedDuration)+" seconds · File: "+(f.size/1048576).toFixed(1)+" MB"}});
-async function uploadVideo(){hideMessage("uploadMessage");if(!initClient())return;if(!currentUser){showMessage("uploadMessage","पहले Login करें।","error");return}const f=selectedVideo,t=byId("videoTitle").value.trim(),type=byId("videoType").value;if(!f){showMessage("uploadMessage","फोन से video चुनें।","error");return}if(!t){showMessage("uploadMessage","Title लिखें।","error");return}if(!selectedDuration){showMessage("uploadMessage","Video preview load होने दें।","error");return}if(type==="short"&&(selectedDuration<10||selectedDuration>60)){showMessage("uploadMessage","Shorts 10–60 seconds के बीच होना चाहिए।","error");return}if(type==="long"&&(selectedDuration<180||selectedDuration>10800)){showMessage("uploadMessage","Long video 3 minutes–3 hours होना चाहिए।","error");return}if(!byId("rightsConfirm").checked){showMessage("uploadMessage","Content rights की पुष्टि करें।","error");return}if(f.size>50*1024*1024){showMessage("uploadMessage","यह file 50 MB से बड़ी है। मौजूदा Supabase setup reject कर सकता है।","error");return}const b=byId("uploadBtn");b.disabled=true;b.textContent="Uploading...";byId("uploadProgress").classList.remove("hidden");byId("uploadProgressBar").style.width="10%";try{const safe=f.name.replace(/[^a-zA-Z0-9._-]/g,"_"),path=currentUser.id+"/"+crypto.randomUUID()+"_"+safe;const up=await db.storage.from(VIDEO_BUCKET).upload(path,f,{upsert:false,contentType:f.type||"video/mp4"});if(up.error)throw up.error;byId("uploadProgressBar").style.width="75%";const row={user_id:currentUser.id,title:t,description:byId("videoDescription").value.trim(),category:byId("videoCategory").value,video_type:type,storage_path:path,status:"pending"};const ins=await db.from("videos").insert(row);if(ins.error){await db.storage.from(VIDEO_BUCKET).remove([path]);throw ins.error}byId("uploadProgressBar").style.width="100%";showMessage("uploadMessage","Video review के लिए submit हो गया। Approval के बाद दिखाई देगा।","success");["videoTitle","videoDescription","videoTags","videoSeo","videoFile"].forEach(id=>byId(id).value="");byId("videoPreview").classList.add("hidden");selectedVideo=null;selectedDuration=0;byId("videoInfo").textContent=""}catch(e){showMessage("uploadMessage",e.message||"Upload fail हुआ। Storage, table और policies जाँचें।","error")}finally{b.disabled=false;b.textContent="Upload Video"}}
+
+async function uploadVideo(){
+  hideMessage("uploadMessage");
+  if(!initClient()) return;
+  if(!currentUser){
+    showMessage("uploadMessage","पहले Login करें।","error");
+    return;
+  }
+
+  const f=selectedVideo;
+  const t=byId("videoTitle").value.trim();
+  const type=byId("videoType").value;
+
+  if(!f || !t || !selectedDuration){
+    showMessage("uploadMessage","Video, Title और Preview जाँचें।","error");
+    return;
+  }
+
+  if(type==="short" && (selectedDuration<10 || selectedDuration>60)){
+    showMessage("uploadMessage","Shorts 10–60 seconds के बीच होना चाहिए।","error");
+    return;
+  }
+
+  if(type==="long" && (selectedDuration<180 || selectedDuration>10800)){
+    showMessage("uploadMessage","Long video 3 minutes–3 hours होना चाहिए।","error");
+    return;
+  }
+
+  if(!byId("rightsConfirm").checked){
+    showMessage("uploadMessage","Content rights की पुष्टि करें।","error");
+    return;
+  }
+
+  if(f.size<10*1024*1024 || f.size>2*1024*1024*1024){
+    showMessage("uploadMessage","Video 10 MB से 2 GB के बीच होना चाहिए।","error");
+    return;
+  }
+
+  const b=byId("uploadBtn");
+  const bar=byId("uploadProgressBar");
+  b.disabled=true;
+  b.textContent="Starting upload...";
+  byId("uploadProgress").classList.remove("hidden");
+  bar.style.width="0%";
+
+  let session=null;
+
+  try{
+    const start=await db.functions.invoke("tigris-upload-url",{
+      body:{
+        action:"initiate",
+        fileName:f.name,
+        contentType:f.type||"video/mp4",
+        size:f.size
+      }
+    });
+
+    if(start.error) throw start.error;
+    if(!start.data || !start.data.uploadId || !start.data.key){
+      throw new Error(start.data?.error||"Upload start failed");
+    }
+
+    session=start.data;
+    const parts=[];
+    const totalParts=session.totalParts;
+    const partSize=session.partSize;
+
+    for(let i=1;i<=totalParts;i++){
+      b.textContent="Uploading "+i+"/"+totalParts;
+
+      const signed=await db.functions.invoke("tigris-upload-url",{
+        body:{
+          action:"signPart",
+          uploadId:session.uploadId,
+          key:session.key,
+          partNumber:i
+        }
+      });
+
+      if(signed.error) throw signed.error;
+      if(!signed.data?.uploadUrl){
+        throw new Error(signed.data?.error||"Part URL failed");
+      }
+
+      const from=(i-1)*partSize;
+      const to=Math.min(from+partSize,f.size);
+      const chunk=f.slice(from,to);
+
+      const response=await fetch(signed.data.uploadUrl,{
+        method:"PUT",
+        body:chunk
+      });
+
+      if(!response.ok){
+        throw new Error("Video part "+i+" upload failed");
+      }
+
+      const etag=response.headers.get("ETag");
+      if(!etag){
+        throw new Error("ETag missing. Tigris CORS settings need checking.");
+      }
+
+      parts.push({PartNumber:i,ETag:etag});
+      bar.style.width=Math.round((i/totalParts)*90)+"%";
+    }
+
+    b.textContent="Completing upload...";
+
+    const completed=await db.functions.invoke("tigris-upload-url",{
+      body:{
+        action:"complete",
+        uploadId:session.uploadId,
+        key:session.key,
+        parts
+      }
+    });
+
+    if(completed.error) throw completed.error;
+    if(!completed.data?.success){
+      throw new Error(completed.data?.error||"Upload completion failed");
+    }
+
+    const row={
+      user_id:currentUser.id,
+      title:t,
+      description:byId("videoDescription").value.trim(),
+      category:byId("videoCategory").value,
+      video_type:type,
+      storage_path:session.key,
+      status:"pending"
+    };
+
+    const ins=await db.from("videos").insert(row);
+    if(ins.error) throw ins.error;
+
+    bar.style.width="100%";
+    showMessage("uploadMessage","Video Tigris par upload ho gaya aur review ke liye submit ho gaya.","success");
+
+    ["videoTitle","videoDescription","videoTags","videoSeo","videoFile"]
+      .forEach(id=>byId(id).value="");
+
+    byId("videoPreview").classList.add("hidden");
+    selectedVideo=null;
+    selectedDuration=0;
+    byId("videoInfo").textContent="";
+
+  }catch(e){
+    if(session){
+      try{
+        await db.functions.invoke("tigris-upload-url",{
+          body:{
+            action:"abort",
+            uploadId:session.uploadId,
+            key:session.key
+          }
+        });
+      }catch(_){}
+    }
+
+    showMessage("uploadMessage",e.message||"Upload fail hua. CORS aur Function settings check karein.","error");
+
+  }finally{
+    b.disabled=false;
+    b.textContent="Upload Video";
+  }
+}
+
 async function loadVideos(){const feed=byId("videoFeed");if(!feed)return;if(!initClient()){feed.textContent="Supabase setup पूरा होने पर videos दिखाई देंगे।";return}feed.innerHTML='<p class="muted">Videos लोड हो रहे हैं...</p>';try{const r=await db.from("videos").select("id,title,description,category,video_type,storage_path,created_at").eq("status","approved").order("created_at",{ascending:false}).limit(20);if(r.error)throw r.error;if(!r.data||!r.data.length){feed.innerHTML='<p class="muted">अभी कोई approved video नहीं है।</p>';return}feed.innerHTML="";for(const item of r.data){const s=await db.storage.from(VIDEO_BUCKET).createSignedUrl(item.storage_path,3600);if(s.error)continue;const c=document.createElement("article");c.className="videoitem";const v=document.createElement("video");v.className="video";v.src=s.data.signedUrl;v.controls=true;v.playsInline=true;const h=document.createElement("h3");h.textContent=item.title||"Untitled";const d=document.createElement("p");d.className="muted";d.textContent=item.description||"";const tag=document.createElement("span");tag.className="pill";tag.textContent=item.category||"Video";c.append(v,h,d,tag);feed.append(c)}if(!feed.children.length)feed.textContent="Storage signed URL नहीं बना। Storage policy जाँचें।"}catch(e){feed.textContent="Videos load नहीं हुए: "+(e.message||"Unknown error")}}
 function init(){if(!initClient())return;db.auth.onAuthStateChange(event=>{if(event==="PASSWORD_RECOVERY"){byId("authScreen").classList.remove("hidden");byId("appScreen").classList.add("hidden");byId("authFields").classList.add("hidden");byId("resetFields").classList.remove("hidden");showMessage("authMessage","अब नया password सेट करें।","success")}});db.auth.getSession().then(({data,error})=>{if(error){showMessage("authMessage",error.message,"error");return}if(data.session){currentUser=data.session.user;showLoggedIn()}}).catch(e=>showMessage("authMessage",e.message,"error"))}
 window.addEventListener("DOMContentLoaded",init);
