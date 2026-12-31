@@ -231,7 +231,59 @@ async function uploadVideo(){
   }
 }
 
-async function loadVideos(){const feed=byId("videoFeed");if(!feed)return;if(!initClient()){feed.textContent="Supabase setup पूरा होने पर videos दिखाई देंगे।";return}feed.innerHTML='<p class="muted">Videos लोड हो रहे हैं...</p>';try{const r=await db.from("videos").select("id,title,description,category,video_type,storage_path,created_at").eq("status","approved").order("created_at",{ascending:false}).limit(20);if(r.error)throw r.error;if(!r.data||!r.data.length){feed.innerHTML='<p class="muted">अभी कोई approved video नहीं है।</p>';return}feed.innerHTML="";for(const item of r.data){const s=await db.storage.from(VIDEO_BUCKET).createSignedUrl(item.storage_path,3600);if(s.error)continue;const c=document.createElement("article");c.className="videoitem";const v=document.createElement("video");v.className="video";v.src=s.data.signedUrl;v.controls=true;v.playsInline=true;const h=document.createElement("h3");h.textContent=item.title||"Untitled";const d=document.createElement("p");d.className="muted";d.textContent=item.description||"";const tag=document.createElement("span");tag.className="pill";tag.textContent=item.category||"Video";c.append(v,h,d,tag);feed.append(c)}if(!feed.children.length)feed.textContent="Storage signed URL नहीं बना। Storage policy जाँचें।"}catch(e){feed.textContent="Videos load नहीं हुए: "+(e.message||"Unknown error")}}
+
+async function loadVideos(){
+  const feed=byId("videoFeed");
+  if(!feed)return;
+  if(!initClient()){
+    feed.textContent="Supabase setup पूरा होने पर videos दिखाई देंगे।";
+    return;
+  }
+  feed.innerHTML='<p class="muted">Videos लोड हो रहे हैं...</p>';
+  try{
+    const r=await db.from("videos")
+      .select("id,title,description,category,video_type,storage_path,created_at")
+      .eq("status","approved")
+      .order("created_at",{ascending:false})
+      .limit(20);
+    if(r.error)throw r.error;
+    if(!r.data || !r.data.length){
+      feed.innerHTML='<p class="muted">अभी कोई approved video नहीं है।</p>';
+      return;
+    }
+    feed.innerHTML="";
+    for(const item of r.data){
+      const signed=await db.functions.invoke("tigris-upload-url",{
+        body:{action:"getUrl",key:item.storage_path}
+      });
+      if(signed.error || !signed.data?.url)continue;
+      const c=document.createElement("article");
+      c.className="videoitem";
+      const v=document.createElement("video");
+      v.className="video";
+      v.src=signed.data.url;
+      v.controls=true;
+      v.playsInline=true;
+      v.preload="metadata";
+      const h=document.createElement("h3");
+      h.textContent=item.title||"Untitled";
+      const d=document.createElement("p");
+      d.className="muted";
+      d.textContent=item.description||"";
+      const tag=document.createElement("span");
+      tag.className="pill";
+      tag.textContent=item.category||"Video";
+      c.append(v,h,d,tag);
+      feed.append(c);
+    }
+    if(!feed.children.length){
+      feed.textContent="Tigris video URL नहीं बन पाया।";
+    }
+  }catch(e){
+    feed.textContent="Videos load नहीं हुए: "+(e.message||"Unknown error");
+  }
+}
+
 function init(){if(!initClient())return;db.auth.onAuthStateChange(event=>{if(event==="PASSWORD_RECOVERY"){byId("authScreen").classList.remove("hidden");byId("appScreen").classList.add("hidden");byId("authFields").classList.add("hidden");byId("resetFields").classList.remove("hidden");showMessage("authMessage","अब नया password सेट करें।","success")}});db.auth.getSession().then(({data,error})=>{if(error){showMessage("authMessage",error.message,"error");return}if(data.session){currentUser=data.session.user;showLoggedIn()}}).catch(e=>showMessage("authMessage",e.message,"error"))}
 window.addEventListener("DOMContentLoaded",init);
 </script></body></html>
