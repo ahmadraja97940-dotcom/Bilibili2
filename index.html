@@ -152,19 +152,38 @@ async function uploadVideo(){
       const to=Math.min(from+partSize,f.size);
       const chunk=f.slice(from,to);
 
-      const response=await fetch(signed.data.uploadUrl,{
-        method:"PUT",
-        body:chunk
-      });
+      const chunk=f.slice(from,to);
 
-      if(!response.ok){
-        throw new Error("Video part "+i+" upload failed");
-      }
+let response;
 
-      const etag=response.headers.get("ETag");
-      if(!etag){
-        throw new Error("ETag missing. Tigris CORS settings need checking.");
-      }
+try{
+  response=await fetch(signed.data.uploadUrl,{
+    method:"PUT",
+    body:chunk
+  });
+}catch(err){
+  throw new Error(
+    "Tigris Network/CORS Error at Part "+i+
+    ": "+(err.message||"Failed to fetch")
+  );
+}
+
+if(!response.ok){
+  throw new Error(
+    "Tigris Part "+i+" Failed. HTTP Status: "+response.status
+  );
+}
+
+const etag=response.headers.get("ETag");
+
+if(!etag){
+  throw new Error(
+    "ETag missing at Part "+i+". Tigris CORS check required."
+  );
+}
+
+parts.push({PartNumber:i,ETag:etag});
+bar.style.width=Math.round((i/totalParts)*90)+"%";
 
       parts.push({PartNumber:i,ETag:etag});
       bar.style.width=Math.round((i/totalParts)*90)+"%";
